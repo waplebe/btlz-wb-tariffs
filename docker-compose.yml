@@ -1,0 +1,39 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: postgres
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_USER: postgres
+      DB_PASSWORD: postgres
+      DB_NAME: postgres
+      WB_TARIFFS_BOX_URL: https://common-api.wildberries.ru/api/v1/tariffs/box
+      # WB_TOKEN задаётся в .env или переопределяется при запуске
+      # GOOGLE_SHEETS_IDS — через запятую
+      # GOOGLE_SERVICE_ACCOUNT_JSON — JSON сервисного аккаунта (строка) или не задавать, если не используется
+    env_file:
+      - .env
+    restart: unless-stopped
+
+volumes:
+  pgdata:

@@ -1,0 +1,9 @@
+.dockerignore
+node_modules
+.vscode
+.sql
+.idea
+dist
+.env
+*.log
+.git
